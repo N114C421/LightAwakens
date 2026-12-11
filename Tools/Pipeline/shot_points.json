@@ -1,0 +1,13 @@
+{
+  "_doc": "Fixed PIE screenshot points for before/after comparison of every art batch (player teleport X Z via Saved/LAScripts/la_tp.py). 'before' images = ArtReference/Screenshots (placeholder art).",
+  "L_Forest": [
+    { "name": "01_Start",  "x": -400, "z": 160, "before": "ArtReference/Screenshots/L_Forest_Gameplay_01_Start.png",  "checks": ["Lantern_1 and player overlap order", "Ground_A tiling", "background"] },
+    { "name": "02_Middle", "x": 1750, "z": 100, "before": "ArtReference/Screenshots/L_Forest_Gameplay_02_Middle.png", "checks": ["spikes", "platforms 3/4/5", "fire seed"] },
+    { "name": "03_Goal",   "x": 3350, "z": 100, "before": "ArtReference/Screenshots/L_Forest_Gameplay_03_Goal.png",   "checks": ["Lantern_3 in front/behind player", "forest gate", "Wall_R tiling"] }
+  ],
+  "L_Village": [
+    { "name": "01_Start",      "x": -400, "z": 160, "before": "ArtReference/Screenshots/L_Village_Gameplay_01_Start.png",      "checks": ["houses (roof = walkable top)", "moving platform"] },
+    { "name": "02_Middle",     "x": 2400, "z": 360, "before": "ArtReference/Screenshots/L_Village_Gameplay_02_Middle.png",     "checks": ["player stands IN FRONT of Lantern_2 (was hidden behind it)", "spike strip", "checkpoint"] },
+    { "name": "03_Lighthouse", "x": 4200, "z": 100, "before": "ArtReference/Screenshots/L_Village_Gameplay_03_Lighthouse.png", "checks": ["lighthouse states", "glow", "Spikes2"] }
+  ]
+}

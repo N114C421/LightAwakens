@@ -1,0 +1,43 @@
+(fn ConstructionScript ()
+  (Collision|SetCollisionProfileName (Variables|Default|GetCollision) "BlockAll")
+  (Collision|SetCollisionProfileName (Variables|Default|GetVisual) "NoCollision")
+  (Utilities|IsValid (Variables|Default|GetVisualSprite)
+    (:"Is Valid"
+      (Sprite|SetSprite (Variables|Default|GetVisual) (Variables|Default|GetVisualSprite))))
+  (Components|Sprite|ClearInstances (Variables|Default|GetTiledVisual))
+  (Utilities|IsValid (Variables|Default|GetTileMiddle)
+    (:"Is Valid"
+      (Rendering|SetVisibility (Variables|Default|GetVisual) :bNewVisibility false)
+      (bind s (Transformation|GetActorScale3D))
+      (bind vert (Variables|Default|GetTileVertical))
+      (bind along (select vert (.z s) (.x s)))
+      (bind L (* (select vert (Variables|Default|GetUnitZ) (Variables|Default|GetUnitX)) along))
+      (bind crossScale (/ (select vert (Variables|Default|GetUnitX) (Variables|Default|GetUnitZ)) (Variables|Default|GetTileThickness)))
+      (bind c (select vert 0.0 (Variables|Default|GetCapWidth)))
+      (bind inner (Math|Float|Max(Float) (- L (* 2.0 c)) 0.0))
+      (bind n (Math|Integer|Max (Math|Float|Round (/ inner (Variables|Default|GetTileLength))) 1))
+      (bind tw (/ inner n))
+      (bind alongScale (/ (/ tw (Variables|Default|GetTileLength)) along))
+      (for i (range n)
+        (bind p (/ (+ (+ (* L -0.5) c) (* (+ i 0.5) tw)) along))
+        (Components|Sprite|AddInstance (Variables|Default|GetTiledVisual)
+          :Transform (Math|Transform|MakeTransform
+            :Location (select vert (Math|Vector|MakeVector :X 0.0 :Y 0.0 :Z p) (Math|Vector|MakeVector :X p :Y 0.0 :Z 0.0))
+            :Scale (select vert (Math|Vector|MakeVector :X crossScale :Y 1.0 :Z alongScale) (Math|Vector|MakeVector :X alongScale :Y 1.0 :Z crossScale)))
+          :Sprite (Variables|Default|GetTileMiddle)))
+      (if (> c 0.0)
+        (bind capScale (/ 1.0 along))
+        (Utilities|IsValid (Variables|Default|GetTileLeft)
+          (:"Is Valid"
+            (Components|Sprite|AddInstance (Variables|Default|GetTiledVisual)
+              :Transform (Math|Transform|MakeTransform
+                :Location (Math|Vector|MakeVector :X (/ (+ (* L -0.5) (* c 0.5)) along) :Y 0.0 :Z 0.0)
+                :Scale (Math|Vector|MakeVector :X capScale :Y 1.0 :Z crossScale))
+              :Sprite (Variables|Default|GetTileLeft))))
+        (Utilities|IsValid (Variables|Default|GetTileRight)
+          (:"Is Valid"
+            (Components|Sprite|AddInstance (Variables|Default|GetTiledVisual)
+              :Transform (Math|Transform|MakeTransform
+                :Location (Math|Vector|MakeVector :X (/ (- (* L 0.5) (* c 0.5)) along) :Y 0.0 :Z 0.0)
+                :Scale (Math|Vector|MakeVector :X capScale :Y 1.0 :Z crossScale))
+              :Sprite (Variables|Default|GetTileRight))))))))

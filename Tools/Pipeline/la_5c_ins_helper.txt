@@ -1,0 +1,27 @@
+import json
+BT='editor_toolset.toolsets.blueprint.BlueprintTools.'
+def J(r): return json.loads(r) if isinstance(r,str) else r
+def info(n): return J(execute_tool(BT+'get_node_infos',json.dumps({'nodes':[n]}))['returnValue'])[0]
+def pin(inf,name,out):
+    for p in inf['output_pins' if out else 'input_pins']:
+        if p['name']==name: return p
+    raise Exception('pin %s not found on %s: %s' % (name, inf['node']['refPath'], [p['name'] for p in inf['output_pins' if out else 'input_pins']]))
+def nodes(g,title='',cls=None):
+    a={'graph':{'refPath':g},'title':title}
+    if cls: a['node_class']={'refPath':cls}
+    return J(execute_tool(BT+'find_nodes',json.dumps(a))['returnValue'])
+def create(g,t,x,y,dc=None):
+    a={'graph':{'refPath':g},'type_id':t,'pos':{'x':x,'y':y}}
+    if dc: a['declaring_class']={'refPath':dc}
+    return J(execute_tool(BT+'create_node',json.dumps(a))['returnValue'])
+def conn(o,i): execute_tool(BT+'connect_pins',json.dumps({'output_pin':o,'input_pin':i}))
+def brk(o,i): execute_tool(BT+'break_pins',json.dumps({'output_pin':o,'input_pin':i}))
+def setv(p,v): execute_tool(BT+'set_pin_value',json.dumps({'pin':p,'value':v}))
+def insert_after(anchor,outname,new,inname='execute',newout='then'):
+    a=info(anchor); p=pin(a,outname,True); tg=p['connected_pins']
+    n=info(new)
+    for t in tg: brk(p['pin_id'],t)
+    conn(p['pin_id'],pin(n,inname,False)['pin_id'])
+    for t in tg: conn(pin(n,newout,True)['pin_id'],t)
+    return {'anchor':anchor['refPath'].split('.')[-1],'new':new['refPath'].split('.')[-1],'relinked':[t['node']['refPath'].split('.')[-1] for t in tg]}
+def pos(n): return info(n)['position']
